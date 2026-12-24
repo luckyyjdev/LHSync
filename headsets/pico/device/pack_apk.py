@@ -169,6 +169,7 @@ def main():
         sys.exit("pack_apk: no Java sources found")
     run([
         javac, "--release", "11",
+        "-encoding", "UTF-8",
         "-classpath", android_jar,
         "-d", classes_dir,
         *java_files,

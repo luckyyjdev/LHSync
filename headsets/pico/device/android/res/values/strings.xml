@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">LHSync PICO</string>
-    <string name="channel_name">LHSync Service</string>
-    <string name="channel_desc">Keeps Lighthouse spatial sync running in the background.</string>
+    <string name="app_name">LHSync 空间同步</string>
+    <string name="channel_name">LHSync 空间同步服务</string>
+    <string name="channel_desc">在后台保持 Lighthouse 空间同步与双目采集服务运行。</string>
 </resources>

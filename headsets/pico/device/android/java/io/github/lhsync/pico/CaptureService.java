@@ -61,6 +61,10 @@ public final class CaptureService extends Service {
                     break;
                 case MSG_SET_TEST_CAPTURE: {
                     boolean enabled = msg.getData().getBoolean(KEY_ENABLED, false);
+                    ensureForeground();
+                    if (!nativeStarted) {
+                        startNative();
+                    }
                     if (nativeStarted) {
                         NativeBridge.setTestCapture(enabled);
                     }
@@ -84,7 +88,7 @@ public final class CaptureService extends Service {
         public void run() {
             if (!stopping) {
                 sendStatusNow();
-                handler.postDelayed(this, 1000L);
+                handler.postDelayed(this, 600L);
             }
         }
     };
@@ -94,7 +98,7 @@ public final class CaptureService extends Service {
         super.onCreate();
         ensureChannel();
         ensureForeground();
-        handler.postDelayed(statusPoller, 500L);
+        handler.postDelayed(statusPoller, 300L);
     }
 
     @Override
@@ -131,8 +135,8 @@ public final class CaptureService extends Service {
     private void ensureForeground() {
         Notification notification = new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_lhsync)
-                .setContentTitle("LHSync Stereo Capture")
-                .setContentText("Listening on TCP 47280 / UDP 47281")
+                .setContentTitle("LHSync 双目采集服务")
+                .setContentText("正在监听局域网同步（TCP 47280 / UDP 47281）")
                 .setOngoing(true)
                 .build();
 

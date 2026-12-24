@@ -224,8 +224,8 @@ public final class SyncService extends Service {
 
         Notification notification = new Notification.Builder(this, CHANNEL_ID)
                 .setSmallIcon(R.drawable.ic_lhsync)
-                .setContentTitle("LHSync PICO Active")
-                .setContentText("Ready for PC Lighthouse sync (TCP 47280)")
+                .setContentTitle("LHSync 空间同步运行中")
+                .setContentText("等待 PC 端自动发现与连接（TCP 47280）")
                 .setContentIntent(pi)
                 .setOngoing(true)
                 .build();
