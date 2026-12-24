@@ -262,46 +262,50 @@ TEST_CASE("modules: rectangles and baselines") {
   Render(rc, app, m);
   CheckHeader(rc, 3);
 
-  // One row per module with an install method the app runs, LHSync's own by title: the root module row at 156, the
-  // ssh_script row at 234.
+  // One row per module with an install method the app runs, LHSync's own by title: PICO Space Pro at 156,
+  // Quest at 234, Steam Frame (ssh_script) at 312.
   CHECK(HasCard(rc, 156));
-  CHECK(FindTextAt(rc, "Quest Pro, Quest 3, Quest 3S, Quest 2", 132, 199));
+  CHECK(FindTextAt(rc, "PICO Space Pro", 132, 199));
   CHECK(FindRect(rc, DrawOp::StrokeRect, Rect{83, 184, 26, 15}, 4.5f));
-  const DrawOp *install = FindRect(rc, DrawOp::FillRect, Rect{1100, 170, 100, 44}, 6);
+
+  CHECK(HasCard(rc, 234));
+  CHECK(FindTextAt(rc, "Quest Pro, Quest 3, Quest 3S, Quest 2", 132, 277));
+  CHECK(FindRect(rc, DrawOp::StrokeRect, Rect{83, 262, 26, 15}, 4.5f));
+  const DrawOp *install = FindRect(rc, DrawOp::FillRect, Rect{1100, 248, 100, 44}, 6);
   REQUIRE(install);
   CHECK(install->color == Rgb(0x60CDFF));
-  const DrawOp *it = FindTextAt(rc, "Install", 1150, 199);
+  const DrawOp *it = FindTextAt(rc, "Install", 1150, 277);
   REQUIRE(it);
   CHECK(it->color == Rgb(0x000000));
-  CHECK(FindTextAt(rc, "Quest Pro, not installed", 1084, 199));
+  CHECK(FindTextAt(rc, "Quest Pro, not installed", 1084, 277));
   for (const char *gone : {"USB debugging", "Root access", "Headset part", "Network", "Find on GitHub"})
     CHECK_MESSAGE(rc.FindText(gone) == nullptr, gone);
 
-  CHECK(HasCard(rc, 234));
-  CHECK(FindTextAt(rc, "Steam Frame", 132, 277));
-  CHECK(FindRect(rc, DrawOp::StrokeRect, Rect{83, 262, 26, 15}, 4.5f));
+  CHECK(HasCard(rc, 312));
+  CHECK(FindTextAt(rc, "Steam Frame", 132, 355));
+  CHECK(FindRect(rc, DrawOp::StrokeRect, Rect{83, 340, 26, 15}, 4.5f));
   // Install over SSH: width 178; the text box (width 321) sits 11 left of it.
-  CheckButtonRight(rc, "Install over SSH", 1200, 248, 178);
+  CheckButtonRight(rc, "Install over SSH", 1200, 326, 178);
   float bw = std::round(Measure("Install over SSH", Type::Body) + 32);
   float tx = 1200 - bw - 11 - 321;
-  const DrawOp *box = FindRect(rc, DrawOp::StrokeRect, Rect{tx + 0.5f, 248.5f, 320, 43}, 6);
+  const DrawOp *box = FindRect(rc, DrawOp::StrokeRect, Rect{tx + 0.5f, 326.5f, 320, 43}, 6);
   REQUIRE(box);
   CHECK(box->color == Rgb(0x454545));
-  CHECK(FindRect(rc, DrawOp::FillRect, Rect{tx + 0.5f, 248.5f, 320, 43}, 6)->color == Rgb(0x373737));
+  CHECK(FindRect(rc, DrawOp::FillRect, Rect{tx + 0.5f, 326.5f, 320, 43}, 6)->color == Rgb(0x373737));
   bool line = false;
   for (auto &op : rc.ops())
-    if (op.kind == DrawOp::Line && Near(op.y, 291.5f) && Near(op.x, tx + 5) && Near(op.x1, tx + 321 - 5) &&
+    if (op.kind == DrawOp::Line && Near(op.y, 369.5f) && Near(op.x, tx + 5) && Near(op.x1, tx + 321 - 5) &&
         op.color == kTertiary)
       line = true;
   CHECK(line);
-  const DrawOp *ph = FindTextAt(rc, "user@address", tx + 16, 277);
+  const DrawOp *ph = FindTextAt(rc, "user@address", tx + 16, 355);
   REQUIRE(ph);
   CHECK(ph->color == kTertiary);
 
-  // Block gap of 30: the row of the modules folder at 336, its title without an icon column.
-  CHECK(HasCard(rc, 336));
-  CHECK(FindTextAt(rc, "Modules folder", 80, 379));
-  const DrawOp *open = FindTextAt(rc, "Open", 0, 379);
+  // Block gap of 30: the row of the modules folder at 414, its title without an icon column.
+  CHECK(HasCard(rc, 414));
+  CHECK(FindTextAt(rc, "Modules folder", 80, 457));
+  const DrawOp *open = FindTextAt(rc, "Open", 0, 457);
   CHECK(open == nullptr);  // the button text is centred in the button, right of the title
   CHECK(rc.FindText("Open") != nullptr);
 }
@@ -314,19 +318,20 @@ TEST_CASE("modules: an added module with a note, a folder that is no module, sta
   app.ui.tab = lhsync::pages::kTabModules;
   RecordingCanvas rc = Rec();
   Render(rc, app, m);
-  // LHSync's two rows, then the added module at 312 with its note line, then the folder that is no module.
-  CHECK(FindTextAt(rc, "Example One", 132, 312 + 31));
+  // LHSync's three rows, then the added module at 390 with its note line, then the folder that is no module.
+  CHECK(FindTextAt(rc, "Example One", 132, 390 + 31));
   CHECK(rc.FindText("Needs root. Tested on firmware 5.13.") != nullptr);
   CHECK(rc.FindText("Example One, 0.3.0 installed") != nullptr);
   CHECK(rc.FindText("Update") != nullptr);
-  CHECK(FindTextAt(rc, "draft", 132, 390 + 43));
-  CHECK(FindTextAt(rc, "headset.json has no version", 1200, 390 + 43));
-  const DrawOp *disc = FindCircle(rc, DrawOp::FillCircle, 96, 390 + 36, 12);
+  CHECK(FindTextAt(rc, "draft", 132, 468 + 43));
+  CHECK(FindTextAt(rc, "headset.json has no version", 1200, 468 + 43));
+  const DrawOp *disc = FindCircle(rc, DrawOp::FillCircle, 96, 468 + 36, 12);
   REQUIRE(disc);
   CHECK(disc->color == Rgb(0xFCE100));
-  // The headset of the added module is connected: LHSync's root module row shows its hint.
+  // The headset of the added module is connected: LHSync's built-in adb rows show their hint.
   CHECK(FindTextAt(rc, "Connect the headset over USB or network adb", 1200, 199));
-  CHECK(HasCard(rc, 390 + 72 + 30));
+  CHECK(FindTextAt(rc, "Connect the headset over USB or network adb", 1200, 277));
+  CHECK(HasCard(rc, 468 + 72 + 30));
 
   struct Case {
     const char *sample, *text, *button;

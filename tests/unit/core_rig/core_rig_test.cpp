@@ -112,7 +112,8 @@ TEST_CASE("ray, pose and image bounds") {
     REQUIRE(rig.Pose(cam, R, t));
     CHECK(o.x == t.x);
     CHECK(norm(d - R.col(2)) < 1e-9);  // the principal point looks along the optical axis
-    V3 axis = R.col(2), side = R.col(0);
+    // InImage takes camera-frame directions (+z along the optical axis).
+    V3 axis{0, 0, 1}, side{1, 0, 0};
     CHECK(rig.InImage(cam, axis, 8));
     CHECK(!rig.InImage(cam, axis * -1.0, 8));
     CHECK(!rig.InImage(cam, side * 5.0 + axis, 8));
