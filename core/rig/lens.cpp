@@ -18,6 +18,7 @@ const ModelInfo kModels[] = {
     {LensModel::Fisheye62, "fisheye62", 6, 2},
     {LensModel::Kb4, "kb4", 4, 0},
     {LensModel::PinholeXY, "pinhole_xy", 6, 2},
+    {LensModel::RectifiedPinhole, "pinhole", 0, 0},
 };
 
 const ModelInfo &Info(LensModel m) {
@@ -53,11 +54,24 @@ bool LensModelFromName(const std::string &name, LensModel &m) {
 int LensRadialTerms(LensModel m) { return Info(m).radial; }
 int LensTangentialTerms(LensModel m) { return Info(m).tangential; }
 
-// fisheye62, kb4 and pinhole_xy share DistortAngle6.
-void Lens::Distort(double a, double b, double &u, double &v) const { DistortAngle6(*this, a, b, u, v); }
+// fisheye62, kb4 and pinhole_xy share DistortAngle6; pinhole is rectilinear (u = a, v = b).
+void Lens::Distort(double a, double b, double &u, double &v) const {
+  if (model == LensModel::RectifiedPinhole) {
+    u = a;
+    v = b;
+    return;
+  }
+  DistortAngle6(*this, a, b, u, v);
+}
 
 bool Lens::Unproject(double px, double py, V3 &d) const {
   double tu = (px - cx) / fx, tv = (py - cy) / fy;
+  if (model == LensModel::RectifiedPinhole) {
+    double n = std::sqrt(tu * tu + tv * tv + 1);
+    if (!std::isfinite(n) || n <= 0) return false;
+    d = {tu / n, tv / n, 1 / n};
+    return true;
+  }
   double rd = std::hypot(tu, tv), th = std::min(std::max(rd, 0.0), 1.5);
   double s = rd > 1e-12 ? std::tan(th) / rd : 1.0, a = tu * s, b = tv * s;
   const double h = 1e-6;

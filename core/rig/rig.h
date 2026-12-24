@@ -10,15 +10,16 @@ namespace lhsync {
 
 constexpr int kMaxCam = 16;  // camera ids 0..15
 
-// Lens models. All three map a camera-frame direction through the angle polynomial theta_d = theta (1 + k0 theta^2 + k1
-// theta^4 + ... + k5 theta^12) and the tangential terms p0, p1.
-enum class LensModel { Fisheye62, Kb4, PinholeXY };
+// Lens models. Fisheye62, Kb4 and PinholeXY map a camera-frame direction through the angle polynomial
+// theta_d = theta (1 + k0 theta^2 + k1 theta^4 + ... + k5 theta^12) and the tangential terms p0, p1.
+// RectifiedPinhole is an undistorted rectilinear pinhole model (u = x / z, v = y / z).
+enum class LensModel { Fisheye62, Kb4, PinholeXY, RectifiedPinhole };
 
-// "fisheye62", "kb4", "pinhole_xy".
+// "fisheye62", "kb4", "pinhole_xy", "pinhole".
 const char *LensModelName(LensModel m);
 // false for an unknown name.
 bool LensModelFromName(const std::string &name, LensModel &m);
-// Radial terms the model holds: 6 or 4. Tangential terms: 2 or 0.
+// Radial terms the model holds: 6, 4 or 0. Tangential terms: 2 or 0.
 int LensRadialTerms(LensModel m);
 int LensTangentialTerms(LensModel m);
 

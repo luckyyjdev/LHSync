@@ -78,6 +78,19 @@ TEST_CASE("project and unproject per lens model") {
   pxy.fx = 301.2;
   pxy.fy = 299.8;
   CheckRoundTrip(pxy);
+
+  Lens pin;
+  pin.model = LensModel::RectifiedPinhole;
+  pin.fx = 452.5;
+  pin.fy = 452.5;
+  pin.cx = 319.5;
+  pin.cy = 239.5;
+  CheckRoundTrip(pin);
+  // Rectilinear projection: px = cx + fx * (x / z) without atan compression.
+  double u, v;
+  pin.Distort(0.5, -0.25, u, v);
+  CHECK(u == doctest::Approx(0.5));
+  CHECK(v == doctest::Approx(-0.25));
 }
 
 TEST_CASE("ray, pose and image bounds") {

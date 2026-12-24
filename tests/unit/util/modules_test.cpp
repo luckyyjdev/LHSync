@@ -115,7 +115,7 @@ TEST_CASE("modules: rules of a module of the modules folder") {
         "note has over 120 bytes");
   CHECK(ModuleFaultOf(Parsed(With("Needs root.", "one\\ntwo")), "example", none) == "note holds a line break");
   CHECK(ModuleFaultOf(Parsed(With("adb_root_module", "external")), "example", none) ==
-        "install.method \"external\" is not adb_root_module or ssh_script");
+        "install.method \"external\" is not adb_root_module, adb_apk or ssh_script");
   CHECK(ModuleFaultOf(Parsed(With("\"method\": \"adb_root_module\", ", "")), "example", none) ==
         "headset.json has no install.method");
   CHECK(ModuleFaultOf(Parsed(With("part.zip", "../part.zip")), "example", none) == "install.file is not a file name");
@@ -145,6 +145,26 @@ TEST_CASE("modules: rules of a module of the modules folder") {
     std::string s = with_key;
     s.replace(s.find("--relay-key-file"), 16, option);
     CHECK_MESSAGE(ModuleFaultOf(Parsed(s), "ex_ssh", none) == "install.relay_key is not an option name", option);
+  }
+
+  const char kApk[] = R"({"id": "ex_apk", "version": "1",
+                          "models": [{"name": "Ex Apk", "codenames": ["exapk"]}],
+                          "install": {"method": "adb_apk", "file": "part.apk",
+                                      "package": "io.github.lhsync.ex", "service": ".SyncService"}})";
+  Module apk = Parsed(kApk);
+  CHECK(apk.Installable());
+  CHECK(apk.package == "io.github.lhsync.ex");
+  CHECK(apk.service == ".SyncService");
+  CHECK(ModuleFaultOf(apk, "ex_apk", none).empty());
+  for (const char *pkg : {"", "single", "io..bad", "io.bad;rm"}) {
+    std::string s = kApk;
+    s.replace(s.find("io.github.lhsync.ex"), 19, pkg);
+    CHECK_MESSAGE(ModuleFaultOf(Parsed(s), "ex_apk", none) == "install.package is not an Android package name", pkg);
+  }
+  for (const char *svc : {"..Bad", ".Bad;rm", "bad/svc"}) {
+    std::string s = kApk;
+    s.replace(s.find(".SyncService"), 12, svc);
+    CHECK_MESSAGE(ModuleFaultOf(Parsed(s), "ex_apk", none) == "install.service is not an Android service name", svc);
   }
 }
 

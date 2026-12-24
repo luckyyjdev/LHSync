@@ -1,0 +1,48 @@
+{
+  "kind": "pico_swan",
+  "CaptureProfile": "swan_capture_rectified_stereo_640x480_70p4_mode3_v1",
+  "PoseVerified": true,
+  "CalibrationSource": "PICO.Factory.Rectified.v1",
+  "CoordinateFrame": "OpenVRHMD",
+  "PoseStreamer": "pico",
+  "Device": {
+    "DeviceType": "PICO Space Pro",
+    "Model": "B3110",
+    "Codename": "swan",
+    "Firmware": "6.4.0"
+  },
+  "PicoSwanCameraCalibration": [
+    {
+      "Id": 0,
+      "Eye": "LEFT",
+      "ImageSize": [640, 480],
+      "PixelConvention": "half_centres",
+      "Projection": {
+        "Model": "RectifiedPinhole",
+        "Coefficients": [453.628917276, 340.221687957, 320.0, 240.0]
+      },
+      "DeviceFromCamera": [
+        0.999992051364, 0.000052407532, 0.003986785925, -0.031923268985,
+        0.000038690120, -0.999994079961, 0.003440718742, 0.008220132542,
+        0.003986942642, -0.003440537144, -0.999986133400, -0.045078513585,
+        0.0, 0.0, 0.0, 1.0
+      ]
+    },
+    {
+      "Id": 1,
+      "Eye": "RIGHT",
+      "ImageSize": [640, 480],
+      "PixelConvention": "half_centres",
+      "Projection": {
+        "Model": "RectifiedPinhole",
+        "Coefficients": [453.628917276, 340.221687957, 320.0, 240.0]
+      },
+      "DeviceFromCamera": [
+        0.999992051364, 0.000052407532, 0.003986785925, 0.031923268985,
+        0.000038690120, -0.999994079961, 0.003440718742, 0.008222602792,
+        0.003986942642, -0.003440537144, -0.999986133400, -0.044823959077,
+        0.0, 0.0, 0.0, 1.0
+      ]
+    }
+  ]
+}

@@ -39,13 +39,14 @@ release on a connected Steam Frame. SteamVR on the headset loads it when it rest
 ## Requirements
 
 - Windows 10 or 11, x64, or Linux, x86_64. SteamVR started once; with Monado or WiVRn, SteamVR installed.
-- A headset from the list below. Quest: Magisk, and adb over USB or the network for the install.
+- A headset from the list below. Quest: Magisk, and adb over USB or the network for the install. PICO Space Pro:
+  adb over USB or the network for the APK install (no root required).
 - PC and headset on one network.
 - At least 2 base stations.
 
 ## Support
 
-- **Headsets:** Steam Frame, Quest Pro, Quest 3, Quest 3S and Quest 2.
+- **Headsets:** Steam Frame, PICO Space Pro, Quest Pro, Quest 3, Quest 3S and Quest 2.
 - **PC:** SteamVR on Windows; SteamVR, Monado or WiVRn on Linux.
 - **Base stations:** 2.0, 1.0, or the OpenHouse room.
 
@@ -111,7 +112,8 @@ telemetry.
 ## Uninstall
 
 Windows: uninstall `LHSync` in Installed apps. Linux: on the **Modules** tab, uninstall the SteamVR driver and turn
-off **Run with WiVRn and Monado**, then delete the AppImage. On a Quest, remove the module `lhsync` in Magisk. On a
+off **Run with WiVRn and Monado**, then delete the AppImage. On a Quest, remove the module `lhsync` in Magisk. On a PICO Space Pro, uninstall `LHSync PICO`
+(`io.github.lhsync.pico`) from the headset or with `adb uninstall io.github.lhsync.pico`. On a
 Steam Frame, run `sh ~/.local/share/lhsync/uninstall.sh`.
 
 ## Building

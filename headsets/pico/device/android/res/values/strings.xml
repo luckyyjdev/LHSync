@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LHSync PICO</string>
+    <string name="channel_name">LHSync Service</string>
+    <string name="channel_desc">Keeps Lighthouse spatial sync running in the background.</string>
+</resources>

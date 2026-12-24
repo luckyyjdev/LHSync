@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "app/pages/strings.h"
+#include "app/setup/apk_module.h"
 #include "app/setup/probe.h"
 #include "app/setup/ssh.h"
 #include "core/util/strings.h"
@@ -196,8 +197,8 @@ void SetupRunner::LoadModules() {
     for (size_t i = 0; i < all.size(); i++) {
       const Module &a = all[i], &b = modules_[i];
       if (a.id != b.id || a.version != b.version || a.dir != b.dir || a.method != b.method || a.file != b.file ||
-          a.Title() != b.Title() || a.note != b.note || a.module_id != b.module_id || a.script != b.script ||
-          a.relay_key != b.relay_key)
+          a.Title() != b.Title() || a.note != b.note || a.module_id != b.module_id || a.package != b.package ||
+          a.service != b.service || a.script != b.script || a.relay_key != b.relay_key)
         return false;
     }
     return true;
@@ -227,7 +228,7 @@ std::vector<uint32_t> SetupRunner::Targets() const {
 
 const Module *SetupRunner::ModuleFor(const std::string &codename, std::string *model) const {
   for (const Module &m : modules_) {
-    if (m.method != "adb_root_module") continue;
+    if (m.method != "adb_root_module" && m.method != "adb_apk") continue;
     for (const ModuleModel &mm : m.models)
       for (const std::string &c : mm.codenames)
         if (!c.empty() && StartsWith(codename, c)) {
@@ -389,14 +390,17 @@ void SetupRunner::PollSteps(const Adb &adb) {
     if (d.serial == chosen) dev = &d;
   if (!dev && !devices.empty()) dev = &devices.front();
 
-  // Root and installed version.
+  // Root (adb_root_module only) and installed version.
   StepState root = StepState::NotYet;
   std::string installed;
   if (dev && dev->authorized && !dev->model.empty()) {
-    root = CheckRoot(adb, dev->serial) ? StepState::Done : StepState::Failed;
-    if (root == StepState::Done) {
-      const Module *m = ModuleFor(dev->codename, nullptr);
-      if (m) installed = InstalledVersion(adb, dev->serial, m->module_id, m->replaces);
+    const Module *m = ModuleFor(dev->codename, nullptr);
+    if (m && m->method == "adb_apk") {
+      root = StepState::Done;
+      installed = InstalledApkVersion(adb, dev->serial, m->package);
+    } else if (m) {
+      root = CheckRoot(adb, dev->serial) ? StepState::Done : StepState::Failed;
+      if (root == StepState::Done) installed = InstalledVersion(adb, dev->serial, m->module_id, m->replaces);
     }
   }
 
@@ -450,14 +454,17 @@ void SetupRunner::Install(const Adb &adb) {
     set(StepState::Failed, pages::StrFill("modules.no_file", {{"file", m->file}}));
     return;
   }
-  InstallResult res = InstallModule(adb, dev.serial, file, opt_.install_timeout_s);
+  InstallResult res = m->method == "adb_apk"
+                          ? InstallApk(adb, dev.serial, file, m->package, opt_.install_timeout_s)
+                          : InstallModule(adb, dev.serial, file, opt_.install_timeout_s);
   if (!res.ok) {
     std::string out = res.output.empty() ? pages::StrFill("modules.install_failed", {{"n", Fmt("%d", res.exit_code)}})
                                          : res.output;
     set(StepState::Failed, out);
     return;
   }
-  std::string installed = InstalledVersion(adb, dev.serial, m->module_id, m->replaces);
+  std::string installed = m->method == "adb_apk" ? InstalledApkVersion(adb, dev.serial, m->package)
+                                                 : InstalledVersion(adb, dev.serial, m->module_id, m->replaces);
   {
     std::lock_guard<std::mutex> lock(mu_);
     model_.install = StepState::NotYet;
@@ -466,7 +473,10 @@ void SetupRunner::Install(const Adb &adb) {
   }
 
   // Start.
-  StartModule(adb, dev.serial, m->module_id);
+  if (m->method == "adb_apk")
+    StartApkService(adb, dev.serial, m->package, m->service);
+  else
+    StartModule(adb, dev.serial, m->module_id);
   {
     std::lock_guard<std::mutex> lock(mu_);
     model_.network = SetupModel::Network::Checking;
@@ -475,7 +485,8 @@ void SetupRunner::Install(const Adb &adb) {
 
   // Check.
   if (!WaitFor(opt_.start_wait_s)) return;
-  if (!DaemonRunning(adb, dev.serial)) {
+  bool running = m->method == "adb_apk" ? ApkRunning(adb, dev.serial, m->package) : DaemonRunning(adb, dev.serial);
+  if (!running) {
     std::lock_guard<std::mutex> lock(mu_);
     model_.network = SetupModel::Network::Stopped;
     Changed();

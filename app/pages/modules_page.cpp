@@ -41,7 +41,7 @@ const AdbDevice *ChosenDevice(const SetupModel &s) {
 const Module *ModuleOfDevice(const SetupModel &s, const AdbDevice &d) {
   if (d.codename.empty()) return nullptr;
   for (const Module &m : s.modules) {
-    if (m.method != "adb_root_module") continue;
+    if (m.method != "adb_root_module" && m.method != "adb_apk") continue;
     for (const ModuleModel &mm : m.models)
       for (const std::string &c : mm.codenames)
         if (!c.empty() && StartsWith(d.codename, c)) return &m;
@@ -233,7 +233,7 @@ float BuildModulesPage(PageContext &c) {
   });
   for (const Module *mp : order) {
     const Module &m = *mp;
-    if (m.method == "adb_root_module") {
+    if (m.method == "adb_root_module" || m.method == "adb_apk") {
       ModuleRow(c, y, m, AdbState(s, m, dev, &m == dev_module));
     } else if (m.method == "ssh_script") {
       Rect box = RowBox(c, y);

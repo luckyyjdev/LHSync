@@ -77,7 +77,8 @@ struct Env {
     root = p.u8string();
     parts = (p / "headset-parts").u8string();
     modules = (p / "modules").u8string();
-    for (const char *f : {"LHSync-quest.zip", "LHSync-frame.tar.gz"}) std::ofstream(p / "headset-parts" / f) << "part";
+    for (const char *f : {"LHSync-quest.zip", "LHSync-frame.tar.gz", "LHSync-pico.apk"})
+      std::ofstream(p / "headset-parts" / f) << "part";
     log = (p / "adb.log").u8string();
     SetEnv("FAKE_ADB_LOG", log);
     SetEnv("FAKE_ADB_SCRIPT", (fs::current_path() / "tests" / "fixtures" / "setup" / script).u8string());

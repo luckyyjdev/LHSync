@@ -54,6 +54,32 @@ bool IsRootModuleId(const std::string &s) {
   return true;
 }
 
+// Android package name: dot-separated identifiers (at least two segments).
+bool IsPackageName(const std::string &s) {
+  std::vector<std::string> parts = Split(s, '.');
+  if (parts.size() < 2) return false;
+  for (const std::string &p : parts) {
+    if (p.empty() || !(isalpha((unsigned char)p[0]) || p[0] == '_')) return false;
+    for (char c : p)
+      if (!(isalnum((unsigned char)c) || c == '_')) return false;
+  }
+  return true;
+}
+
+// Android component service name: optional leading '.', then dot-separated identifiers.
+bool IsServiceName(const std::string &s) {
+  if (s.empty()) return false;
+  std::string body = s[0] == '.' ? s.substr(1) : s;
+  std::vector<std::string> parts = Split(body, '.');
+  if (parts.empty()) return false;
+  for (const std::string &p : parts) {
+    if (p.empty() || !(isalpha((unsigned char)p[0]) || p[0] == '_')) return false;
+    for (char c : p)
+      if (!(isalnum((unsigned char)c) || c == '_')) return false;
+  }
+  return true;
+}
+
 // A file name of letters, digits, '.', '_' and '-' that starts with a letter or a digit.
 bool IsFileName(const std::string &s) {
   if (s.empty() || !isalnum((unsigned char)s[0])) return false;
@@ -124,6 +150,8 @@ bool ParseModule(const std::string &json, Module &out, std::string *error) {
     m.method = Str(inst->get("method"));
     m.file = Str(inst->get("file"));
     m.module_id = Str(inst->get("module_id"));
+    m.package = Str(inst->get("package"));
+    m.service = Str(inst->get("service"));
     m.script = Str(inst->get("script"));
     m.relay_key = Str(inst->get("relay_key"));
     Strings(inst->get("replaces"), m.replaces);
@@ -155,14 +183,19 @@ std::string ModuleFaultOf(const Module &m, const std::string &folder, const std:
     if (mm.name.empty()) return "a model has no name";
   if (m.note.size() > kNoteBytes) return Fmt("note has over %d bytes", (int)kNoteBytes);
   if (m.note.find_first_of("\r\n") != std::string::npos) return "note holds a line break";
-  if (m.method != "adb_root_module" && m.method != "ssh_script")
+  if (m.method != "adb_root_module" && m.method != "adb_apk" && m.method != "ssh_script")
     return m.method.empty() ? std::string("headset.json has no install.method")
-                            : "install.method \"" + m.method + "\" is not adb_root_module or ssh_script";
+                            : "install.method \"" + m.method + "\" is not adb_root_module, adb_apk or ssh_script";
   if (!IsFileName(m.file)) return "install.file is not a file name";
   if (m.method == "adb_root_module") {
     if (!IsRootModuleId(m.module_id)) return "install.module_id is not a root module id";
     for (const std::string &r : m.replaces)
       if (!IsRootModuleId(r)) return "install.replaces holds a text that is not a root module id";
+    for (const ModuleModel &mm : m.models)
+      if (mm.codenames.empty()) return "the model " + mm.name + " has no codename";
+  } else if (m.method == "adb_apk") {
+    if (!IsPackageName(m.package)) return "install.package is not an Android package name";
+    if (!m.service.empty() && !IsServiceName(m.service)) return "install.service is not an Android service name";
     for (const ModuleModel &mm : m.models)
       if (mm.codenames.empty()) return "the model " + mm.name + " has no codename";
   } else if (!IsScriptPath(m.script)) {

@@ -42,10 +42,12 @@ The PC side needs no code when the headset part sends its calibration as `lhsync
 | `models[].name` | model name, as the hello reports it |
 | `models[].codenames` | prefixes of the headset's `ro.product.device` |
 | `models[].hmd_names` | optional: texts in SteamVR's headset strings that name the model |
-| `install.method` | `adb_root_module` (a Magisk module installed over adb) or `ssh_script`; a built-in module without `install` has no row on the Modules tab |
+| `install.method` | `adb_root_module` (a Magisk module installed over adb), `adb_apk` (an Android APK installed over adb without root) or `ssh_script`; a built-in module without `install` has no row on the Modules tab |
 | `install.file` | the headset part's file in the folder |
 | `install.module_id` | `adb_root_module`: the Magisk module's id; every model needs a codename |
 | `install.replaces` | optional, `adb_root_module`: ids of Magisk modules this one replaces |
+| `install.package` | `adb_apk`: the Android package name; every model needs a codename |
+| `install.service` | optional, `adb_apk`: foreground service component started after install (default `.SyncService`) |
 | `install.script` | `ssh_script`: the install script's path inside the unpacked file |
 | `install.relay_key` | optional, `ssh_script`: the script's option that takes the path of the PC's relay key file, e.g. `--relay-key-file` |
 
@@ -69,7 +71,7 @@ The payload of the `C` line, JSON:
 |---|---|
 | `cameras[].id` | 0 to 15, the `<cam>` of the `F` lines |
 | `cameras[].size` | `[w, h]` in px |
-| `cameras[].lens.model` | `fisheye62` (`k`: 6, `p`: 2), `kb4` (`k`: 4, no `p`) or `pinhole_xy` (`k`: 6, `p`: 2) |
+| `cameras[].lens.model` | `fisheye62` (`k`: 6, `p`: 2), `kb4` (`k`: 4, no `p`), `pinhole_xy` (`k`: 6, `p`: 2) or `pinhole` (rectilinear, `k`: 0, no `p`) |
 | `cameras[].lens.f`, `.c` | focal lengths and centre, px |
 | `cameras[].head_from_camera` | 3 × 4, row by row: rotation, then translation in m |
 | `cameras[].use` | optional: `false` leaves the camera out |

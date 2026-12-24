@@ -1,0 +1,4 @@
+{ "id": "pico",
+  "models": [ { "name": "PICO Space Pro", "codenames": ["swan"], "hmd_names": ["picospacepro", "b3110", "swan"] } ],
+  "build": { "toolchain": "android-arm64", "output": "LHSync-pico.apk" },
+  "install": { "method": "adb_apk", "file": "LHSync-pico.apk", "package": "io.github.lhsync.pico", "service": ".SyncService" } }
